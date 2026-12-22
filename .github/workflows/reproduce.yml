@@ -1,0 +1,16 @@
+name: Reproduce
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    container: rocker/r-ver:4.5.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recompute and verify frozen outputs
+        run: |
+          sha256sum results/* > /tmp/expected
+          Rscript --vanilla run.R
+          Rscript --vanilla tests/check.R
+          sha256sum --check /tmp/expected

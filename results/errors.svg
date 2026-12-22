@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 350" role="img" aria-labelledby="title summary">
+<title id="title">Forecast errors in basis points, 2016–2025</title>
+<desc id="summary">Repeating the last rate has the smallest mean absolute error. Adding Focus to rate history has the smallest root mean squared error.</desc>
+<rect width="920" height="350" fill="#f3f2ea"/>
+<g fill="#183b39" font-family="Arial, sans-serif">
+<text x="28" y="38" font-size="21">Brazil  /  One month ahead</text>
+<text x="892" y="38" text-anchor="end" font-family="monospace" font-size="15">120 forecasts   ·   2016–25</text>
+<path d="M28 58H892M28 287H892" stroke="#93a49c"/>
+<g font-size="17"><text x="266" y="93">Mean absolute error</text><text x="595" y="93">Root mean squared error</text>
+<text x="28" y="132">Repeat last rate</text>
+<rect x="266" y="119" width="121.71" height="14" fill="#006954"/>
+<text x="560" y="132" text-anchor="end" font-family="monospace">26.46</text>
+<rect x="595" y="119" width="217.44" height="14" fill="#98afa6"/>
+<text x="889" y="132" text-anchor="end" font-family="monospace">47.27</text>
+<text x="28" y="175">Rate history</text>
+<rect x="266" y="162" width="135.51" height="14" fill="#98afa6"/>
+<text x="560" y="175" text-anchor="end" font-family="monospace">29.46</text>
+<rect x="595" y="162" width="199.95" height="14" fill="#98afa6"/>
+<text x="889" y="175" text-anchor="end" font-family="monospace">43.47</text>
+<text x="28" y="218">+ Focus inflation gap</text>
+<rect x="266" y="205" width="130.97" height="14" fill="#98afa6"/>
+<text x="560" y="218" text-anchor="end" font-family="monospace">28.47</text>
+<rect x="595" y="205" width="184.67" height="14" fill="#006954"/>
+<text x="889" y="218" text-anchor="end" font-family="monospace">40.14</text>
+<text x="28" y="261">+ Activity (full model)</text>
+<rect x="266" y="248" width="135.97" height="14" fill="#98afa6"/>
+<text x="560" y="261" text-anchor="end" font-family="monospace">29.56</text>
+<rect x="595" y="248" width="188.21" height="14" fill="#98afa6"/>
+<text x="889" y="261" text-anchor="end" font-family="monospace">40.92</text>
+</g><text x="28" y="323" font-size="15">Basis points  ·  Dark bars mark the lowest error in each column. Both scales start at zero.</text></g></svg>

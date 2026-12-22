@@ -1,0 +1,34 @@
+# Can last month’s Selic beat a Taylor rule?
+
+For 73 of the 120 months from 2016 through 2025, the Brazilian policy rate ended exactly where it started. Predicting no change had a mean absolute error of **26.46 basis points**. A regression that used rate history, expected inflation and activity missed by **29.56**.
+
+The ranking changes if a few large misses matter more. Under squared loss, the lowest error came from using rate history and inflation expectations alone. Adding the activity proxy made both scores slightly worse in this sample.
+
+![Four models scored over the same months. Last rate wins on MAE and rate history plus Focus wins on RMSE.](results/errors.svg)
+
+[Português](LEIA-ME.md) · [Monthly predictions](results/predictions.csv) · [Scores by year and sensitivity checks](results/scores.csv) · [Method and sources](METHOD.md)
+
+## Two months tell the story
+
+In October 2021, the target rose from 6.25% to 7.75%. The full model predicted 6.74%, missing by 101 basis points. Holding at 6.25% missed by 150. In November the target stayed at 7.75%. The full model predicted 8.41%. The same tendency to anticipate a move helped in October and cost 66 basis points in November.
+
+Across the 47 months when the rate moved, the full model cut mean absolute error from 67.55 to 50.78 basis points. Across the other 73, it gave up 15.90 points on average. These groups are known only after the outcome. They cannot be used to pick a forecast in advance.
+
+## Reproduce offline
+
+From the repository root, with base R (tested on 4.5.3):
+
+```sh
+Rscript --vanilla run.R
+Rscript --vanilla tests/check.R
+```
+
+The first command rebuilds the figure and all four result tables from a [frozen monthly extract](data/bcb.csv). The second tests the timing of inputs, perturbs future observations and checks numerical results. Refreshing the source data is optional.
+
+## Why the R² changed
+
+I started with a question from my 2024 econometrics coursework at UFPB. Why did the fit deteriorate when I switched from interest rates to changes in rates? This is a new experiment. Holding the sample and regressors fixed, including the previous rate, I get an R² of **98.84%** in levels and **29.52%** in changes. The fitted errors are identical. The two regressions divide the same residual sum of squares by different total sums of squares. [Check both fits](results/fit.csv).
+
+The forecasting exercise is separate. It estimates the next month-end target, including months without a policy meeting. It uses revised activity data and does not reconstruct historical information sets in full. It cannot tell us what the policy rate should have been.
+
+Vinícius Torres · Data from Banco Central do Brasil. [Source attribution and database terms](METHOD.md#data).
