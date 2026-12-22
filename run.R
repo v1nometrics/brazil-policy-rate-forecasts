@@ -1,17 +1,24 @@
 source("scripts/models.R")
 raw <- read.csv("data/bcb.csv")
-stopifnot(nrow(raw) == 264L)
-z <- panel(raw)
-p <- calendar_audit(forecast_path(z), read.csv("data/copom.csv"))
+meetings <- read.csv("data/copom.csv")
+stopifnot(nrow(raw) == 264L, nrow(meetings) == 184L)
+z <- panel(raw, meetings)
+p <- calendar_audit(forecast_path(z), meetings)
+p_cal_act <- forecast_path(z, calendar_formula = change ~ last + meeting_move + gap + activity)
 yr <- substr(p$month, 1, 4)
 scores <- rbind(score(p, "all"), score(p[p$change == 0, ], "unchanged"),
                 score(p[p$change != 0, ], "changed"),
                 score(p[p$decision_window == 1, ], "decision"),
                 score(p[!is.na(p$effective_date), ], "effective"),
                 score(forecast_path(z, window = 96), "rolling_96"),
-                score(forecast_path(panel(raw, delay = 5)), "older_activity"),
+                score(forecast_path(panel(raw, meetings, delay = 5)), "older_activity"),
+                score(p_cal_act, "calendar_activity")[5, ],
+                score(p_cal_act[p$decision_window == 1, ], "decision_calendar_activity")[5, ],
                 do.call(rbind, lapply(unique(yr), function(y) score(p[yr == y, ], y))))
-diffs <- do.call(rbind, lapply(c("last", "history", "focus"), function(ref) contrast(p, ref)))
+diffs <- rbind(
+  do.call(rbind, lapply(c("last", "history", "focus"), function(ref) contrast(p, ref, model = "taylor"))),
+  do.call(rbind, lapply(c("last", "focus"), function(ref) contrast(p, ref, model = "calendar")))
+)
 # Same regressors, same months, different response. Predictions coincide.
 level <- lm(actual ~ last + move + gap + activity, z)
 delta <- lm(models$taylor, z)
