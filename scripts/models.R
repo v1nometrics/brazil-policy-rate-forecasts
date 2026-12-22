@@ -63,3 +63,18 @@ contrast <- function(p, ref, lags = 6L) {
   data.frame(reference = ref, difference_bp = mean(x), se_bp = se,
              lower = mean(x) - 1.96 * se, upper = mean(x) + 1.96 * se)
 }
+
+# Join only AFTER forecasting. A meeting on the last day of the previous
+# month can set this month's rate before the forecast is made.
+calendar_audit <- function(p, meetings) {
+  key <- substr(meetings$effective_date, 1, 7)
+  stopifnot(!anyDuplicated(key), all(key %in% p$month),
+            all(as.Date(meetings$decision_date) < as.Date(meetings$effective_date)),
+            all(meetings$target == p$actual[match(key, p$month)]))
+  i <- match(p$month, key)
+  stopifnot(all(p$change[is.na(i)] == 0))
+  p$decision_date <- meetings$decision_date[i]
+  p$effective_date <- meetings$effective_date[i]
+  p$decision_window <- as.integer(!is.na(i) & p$decision_date > p$origin)
+  p
+}

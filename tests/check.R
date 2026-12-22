@@ -29,3 +29,17 @@ stopifnot(max(abs(s$mae_bp - c(26.45833, 29.45790, 28.47230, 29.55901))) < 1e-5,
           abs(s$rmse_bp[4] - 40.91622) < 1e-5,
           all(forecast_path(z, window = 96)$train_n == 96))
 cat("Passed: dates, gaps, publication lags, future perturbation, algebra, scores.\n")
+meetings <- read.csv("data/copom.csv")
+audit <- calendar_audit(p, meetings)
+observed <- audit[audit$decision_window == 1, ]
+stopifnot(nrow(meetings) == 80, nrow(observed) == 73,
+          sum(observed$change != 0) == 43,
+          sum(audit$decision_date <= audit$origin, na.rm = TRUE) == 7,
+          audit$decision_window[audit$month == "2024-02"] == 0,
+          audit$decision_window[audit$month == "2021-10"] == 1,
+          identical(audit[names(p)], p),
+          inherits(try(calendar_audit(p, rbind(meetings, meetings[1, ])), silent = TRUE), "try-error"))
+window_scores <- score(observed, "decision")
+stopifnot(max(abs(window_scores$mae_bp - c(40.41096, 34.90807, 32.16273, 34.26870))) < 1e-5,
+          max(abs(window_scores$rmse_bp - c(58.81245, 50.23868, 44.94398, 45.98905))) < 1e-5)
+cat("Passed: effective dates, prior announcements, decision window and scores.\n")

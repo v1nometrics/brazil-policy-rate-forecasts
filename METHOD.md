@@ -27,6 +27,16 @@ The [score table](results/scores.csv) also tests a rolling eight-year estimation
 
 The R² illustration uses January 2008 through December 2025 in sample. Adding the previous rate back to the response adds one to its coefficient because the regressor is already in the design. This leaves residuals unchanged. That identity need not hold when differencing the regressors too. The original undergraduate specifications changed multiple things at once. Their rounded R² values are historical context only.
 
+## The calendar check
+
+I joined the observed [decision history](data/copom.csv) to the finished predictions using the month in which the target took effect. The [central bank records](https://www.bcb.gov.br/controleinflacao/historicotaxasjuros) give both dates. For instance, the decision announced on 31 January 2024 took effect on 1 February. At the January month-end it was already public.
+
+- **effective** includes all 80 months with a decision taking effect. Each of these targets agrees with the month-end value in SGS 432. No target changed in the remaining 40 months.
+- **decision** requires the announcement to fall strictly after the forecast origin and the decision to take effect by the end of the forecast month. This leaves 73 observations. Among them, 30 rates held and 43 moved. This differs from selecting months by the realized rate change.
+- In the predictions file, `decision_date` and `effective_date` are missing (`NA`) if no decision took effect in the month. `decision_window` flags the second sample.
+
+This is a retrospective sensitivity check. I chose it after seeing the initial results. The actual calendar never enters the regressions. A forecast strategy using the schedule as known in advance would require the original calendar releases and subsequent changes.
+
 ## Data
 
 Banco Central do Brasil, monthly extract for January 2004 through December 2025, retrieved 22 December 2026. Data and derived tables are attributed to BCB under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The extract selects monthly observations and joins these sources:
@@ -34,6 +44,7 @@ Banco Central do Brasil, monthly extract for January 2004 through December 2025,
 - [SGS 432](https://dadosabertos.bcb.gov.br/dataset/432-taxa-de-juros---meta-selic-definida-pelo-copom), last daily target of the month. Dates are verified against calendar ends.
 - [SGS 24364](https://dadosabertos.bcb.gov.br/dataset/24364-indice-de-atividade-economica-do-banco-central-ibc-br---com-ajuste-sazonal), monthly IBC-Br with seasonal adjustment.
 - [Focus](https://dadosabertos.bcb.gov.br/dataset/expectativas-mercado), ExpectativasMercadoInflacao12Meses, IPCA, baseCalculo 0, Suavizada S. Last available observation in each month, median in percent.
+- [Copom decisions](https://www.bcb.gov.br/api/servico/sitebcb/historicotaxasjuros), meetings 196–275. Dates refer to the decision and to the start of its effective period.
 - [Inflation targets](https://www.bcb.gov.br/controleinflacao/historicometas), annual midpoint, transcribed in the collector. Only 2007 onward is included. The model first uses December 2007.
 
 To compare a later BCB extract with the frozen one, use Python 3.10+ and curl. Run from the repository root. Inspect differences before substituting a later vintage.
@@ -41,4 +52,6 @@ To compare a later BCB extract with the frozen one, use Python 3.10+ and curl. R
 ```sh
 python3 scripts/collect.py > /tmp/selic-refresh.csv
 diff -u data/bcb.csv /tmp/selic-refresh.csv
+python3 scripts/copom.py > /tmp/selic-calendar.csv
+diff -u data/copom.csv /tmp/selic-calendar.csv
 ```

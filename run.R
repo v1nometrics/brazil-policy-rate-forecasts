@@ -2,10 +2,12 @@ source("scripts/models.R")
 raw <- read.csv("data/bcb.csv")
 stopifnot(nrow(raw) == 264L)
 z <- panel(raw)
-p <- forecast_path(z)
+p <- calendar_audit(forecast_path(z), read.csv("data/copom.csv"))
 yr <- substr(p$month, 1, 4)
 scores <- rbind(score(p, "all"), score(p[p$change == 0, ], "unchanged"),
                 score(p[p$change != 0, ], "changed"),
+                score(p[p$decision_window == 1, ], "decision"),
+                score(p[!is.na(p$effective_date), ], "effective"),
                 score(forecast_path(z, window = 96), "rolling_96"),
                 score(forecast_path(panel(raw, delay = 5)), "older_activity"),
                 do.call(rbind, lapply(unique(yr), function(y) score(p[yr == y, ], y))))
@@ -27,7 +29,7 @@ save_table(scores, "scores.csv")
 save_table(diffs, "contrasts.csv")
 save_table(fit, "fit.csv")
 print(fit)
-print(scores[1:12, ])
+print(scores[1:20, ])
 print(diffs)
 source("scripts/figure.R")
 comparison(scores)
