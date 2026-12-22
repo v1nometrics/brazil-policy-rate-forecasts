@@ -2,9 +2,11 @@
 
 ## What the model predicts
 
-For each calendar month t, predict the target Selic rate in force on its final day, in percentage points per year. The origin is the previous calendar month-end. Changes take effect on their effective dates. This target differs from the outcome of the next Copom meeting. The model has no meeting calendar, does not round to policy increments and makes no claim about the optimal stance of monetary policy.
+Brazil’s central bank uses its [benchmark interest rate](https://www.bcb.gov.br/en/monetarypolicy) to steer inflation toward its target. The bank’s Monetary Policy Committee (Copom) sets a target for the Selic, the rate on overnight loans between banks secured by Brazilian government bonds.
 
-There are four forecasts. The benchmark repeats the previous rate. The other three use ordinary least squares with an intercept, adding variables in sequence. The full equation is inspired by the Taylor rule, with an estimated response and rate inertia:
+At the end of each calendar month, I predict the **Selic target in force on the last day of the following month** (month t), expressed as an annual percentage rate. The target can stay in force for several months. A decision announced at the end of one month can also take effect in the next. The forecasts use no meeting calendar or rounding to standard policy increments. They say nothing about what rate the committee should set.
+
+There are four forecasts. The benchmark repeats the previous rate. The other three use ordinary least squares (OLS) with an intercept, adding variables in sequence. The full model borrows the idea behind the Taylor rule that interest rates respond to inflation and economic activity. It also accounts for the rate’s recent history.
 
 ```text
 Δi[t] = a + b i[t−1] + c Δi[t−1] + d gap[t] + e activity[t] + error[t]
@@ -12,14 +14,14 @@ forecast[t] = i[t−1] + predicted Δi[t]
 ```
 
 - **history** uses the first two regressors. **focus** adds the inflation gap. **taylor** adds activity.
-- **gap** is the last smoothed 12-month IPCA median in month t−2 from Focus minus the target midpoint in force in t−1. The extra month avoids treating a late survey as instantly public. This is a pressure indicator. Before the continuous target in 2025, the calendar-year target and the rolling survey had different horizons. The benchmark deliberately does not splice in future targets.
-- **activity** is 100 times the final residual of a linear trend in log seasonally adjusted IBC-Br over 36 months ending in t−4. Each trend is fitted anew. This is a backward-looking activity proxy, not an official output gap. The three-month buffer relative to the origin addresses publication delay but cannot remove subsequent revisions to historical data.
+- **gap** measures how far expected inflation is above or below target. The central bank’s Focus survey collects market participants’ forecasts for Brazil’s broad consumer price index (IPCA). I use the last smoothed median forecast for inflation over the next 12 months in month t−2 and subtract the target midpoint in force in t−1. The extra month avoids treating a late survey as instantly public. This is a pressure indicator. Before the continuous target in 2025, the calendar-year target and the rolling survey had different horizons. The benchmark deliberately does not splice in future targets.
+- **activity** uses the central bank’s monthly index of Brazilian economic activity (IBC-Br). I fit a linear trend to the log of the seasonally adjusted index over the 36 months ending in t−4 and multiply the final residual by 100. Each trend is fitted anew. This is a backward-looking activity proxy, not an official output gap. The three-month buffer relative to the origin addresses publication delay but cannot remove subsequent revisions to historical data.
 
 ## Timing and scores
 
 The first estimation uses January 2008 through December 2015. The training sample expands by one month at a time through November 2025. All 120 forecasts cover January 2016 through December 2025. The 2004–07 rows provide history for transformations. This is a retrospective, pseudo-out-of-sample exercise. Specifications and the test interval were chosen after the period ended. There was no live forecast or untouched prospective holdout.
 
-The prediction table contains the forecast month, origin, dates of Focus and IBC-Br inputs, observed rate, last rate, previous move, gap, activity, observed change, training count and three fitted forecasts. Errors are forecast minus actual, multiplied by 100 for basis points. MAE averages absolute errors. RMSE takes the square root after averaging squared errors. Bias is the signed mean. Rows are equally weighted. The full model uses OLS even for the MAE comparison. A model fitted to conditional medians might fare differently.
+The prediction table contains the forecast month, origin, dates of Focus and IBC-Br inputs, observed rate, last rate, previous move, gap, activity, observed change, training count and three fitted forecasts. Errors are forecast minus actual, expressed in basis points (bp). One percentage point equals 100 bp. Mean absolute error (MAE) averages the size of the misses regardless of direction. Root mean squared error (RMSE) takes the square root after averaging squared errors. Bias is the signed mean. Rows are equally weighted. The full model uses OLS even for the MAE comparison. A model fitted to conditional medians might fare differently.
 
 The [score table](results/scores.csv) also tests a rolling eight-year estimation window and a one-month additional delay on IBC-Br, separately. Both preserve the MAE advantage of repetition over the full model. Annual and changed/unchanged groups describe the original forecasts after the fact. No group labels enter estimation.
 
@@ -31,7 +33,7 @@ The R² illustration uses January 2008 through December 2025 in sample. Adding t
 
 I joined the observed [decision history](data/copom.csv) to the finished predictions using the month in which the target took effect. The [central bank records](https://www.bcb.gov.br/controleinflacao/historicotaxasjuros) give both dates. For instance, the decision announced on 31 January 2024 took effect on 1 February. At the January month-end it was already public.
 
-- **effective** includes all 80 months with a decision taking effect. Each of these targets agrees with the month-end value in SGS 432. No target changed in the remaining 40 months.
+- **effective** includes all 80 months with a decision taking effect. Each of these targets agrees with the month-end value in the central bank’s target rate series (SGS 432). No target changed in the remaining 40 months.
 - **decision** requires the announcement to fall strictly after the forecast origin and the decision to take effect by the end of the forecast month. This leaves 73 observations. Among them, 30 rates held and 43 moved. This differs from selecting months by the realized rate change.
 - In the predictions file, `decision_date` and `effective_date` are missing (`NA`) if no decision took effect in the month. `decision_window` flags the second sample.
 
@@ -39,7 +41,7 @@ This is a retrospective sensitivity check. I chose it after seeing the initial r
 
 ## Data
 
-Banco Central do Brasil, monthly extract for January 2004 through December 2025, retrieved 22 December 2026. Data and derived tables are attributed to BCB under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The extract selects monthly observations and joins these sources:
+Central Bank of Brazil (Banco Central do Brasil, BCB), monthly extract for January 2004 through December 2025, retrieved 22 December 2026. Data and derived tables are attributed to BCB under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The extract selects monthly observations and joins these sources:
 
 - [SGS 432](https://dadosabertos.bcb.gov.br/dataset/432-taxa-de-juros---meta-selic-definida-pelo-copom), last daily target of the month. Dates are verified against calendar ends.
 - [SGS 24364](https://dadosabertos.bcb.gov.br/dataset/24364-indice-de-atividade-economica-do-banco-central-ibc-br---com-ajuste-sazonal), monthly IBC-Br with seasonal adjustment.
