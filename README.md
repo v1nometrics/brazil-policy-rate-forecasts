@@ -1,14 +1,18 @@
-# Forecasting Brazil’s benchmark interest rate
+# What makes Brazil’s benchmark interest rate predictable?
 
-[Interactive note](https://v1torres.dev/blog/selic) · [Português](LEIA-ME.md) · [Español](https://v1torres.dev/es/blog/selic)
+In **40 of the 120 months** I studied, no new central bank decision took effect. Carrying the previous month’s rate forward gave an exact forecast in all 40. I used R to study what inflation expectations added when a decision was due.
 
-[Brazil’s central bank](https://www.bcb.gov.br/en/monetarypolicy) sets a target for the **Selic**, the rate banks charge each other on overnight loans backed by government bonds. I used R to reconstruct 120 monthly forecasts from 2016 through 2025. Each forecast estimates the target in force at the end of the following month.
+[Explore the forecasts](https://v1torres.dev/blog/selic) · [Data and methods](METHOD.md) · [Português](LEIA-ME.md) · [Nota en español](https://v1torres.dev/es/blog/selic)
 
-**How hard is it to beat a forecast of no change?** Over the full decade, carrying the previous rate forward gave the smallest average miss. In months when the central bank both announced a decision and put it into effect, rate history and inflation expectations did best.
+[![Brazil’s policy calendar, 2016–2025. Circles mark 73 decisions announced and effective in the same month. Squares mark seven announced earlier. Dashes mark 40 months with no decision taking effect.](results/calendar-en.svg)](data/copom.csv)
+
+[Brazil’s central bank](https://www.bcb.gov.br/en/monetarypolicy) sets a target for the **Selic**, the rate banks charge each other on overnight loans backed by government bonds. The target stays in force between decisions. At each month-end, I estimated the target for the end of the following month, covering January 2016 through December 2025.
 
 ## What the calendar explains
 
-I scored the same forecasts twice. Each cell shows the mean absolute error in basis points. One hundred basis points equal one percentage point.
+Read the calendar by the month a decision **took effect**. For example, the committee announced a rate cut on January 31, 2024. The cut took effect on February 1, so February gets a square. Anyone forecasting at the end of January already knew the new rate.
+
+I scored the same forecasts over the full decade and again for the 73 months marked with circles. Those decisions included **43 changes and 30 holds**. The table shows mean absolute error in basis points. A hundred basis points equal one percentage point.
 
 | Forecast | All 120 months | 73 decision months |
 | --- | ---: | ---: |
@@ -17,39 +21,35 @@ I scored the same forecasts twice. Each cell shows the mean absolute error in ba
 | History + inflation outlook | 28.47 | **32.16** |
 | History + outlook + economic activity | 29.56 | 34.27 |
 
-In 40 months, no decision took effect. The previous rate was exactly right every time. That regularity matters if you need a forecast at every month-end.
+For a forecast every month, the previous rate gave the smallest average miss. When a decision was still pending and would take effect that month, the model with rate history and inflation expectations had **20.4% less error than predicting no change**.
 
-Of the [80 decisions](data/copom.csv) that took effect, seven were already public at the forecast date. The other 73 included **43 changes and 30 holds**. In those months, the model using rate history and the gap between expected inflation and Brazil’s inflation target reduced mean absolute error by **20.4% relative to no change**.
+How much did the inflation outlook add to rate history? The average miss fell from 34.91 to 32.16 basis points. The extra input was the gap between the median inflation forecast in the central bank’s Focus survey and Brazil’s inflation target.
 
-I used the calendar only to group completed forecasts. The comparison describes this sample. It cannot tell us how a strategy using the meeting schedule in advance would perform. [Check the selection and calculation](METHOD.md#the-calendar-check).
+## What a large miss costs
 
-## How much does a big miss matter?
+In October 2021, the bank raised the target from 6.25% to 7.75%. Predicting no change missed the full 150 basis points. The model with all three inputs predicted 6.74%, missing by 101. In November the committee had no meeting. The model predicted another increase to 8.41%. The rate stayed at 7.75%.
 
-In October 2021, Brazil’s central bank raised the target from 6.25% to 7.75%. The model with all three inputs predicted 6.74%, missing by 101 basis points. No change missed by 150. Brazil’s monetary policy committee held no meeting in November. The model predicted 8.41% and the rate stayed at 7.75%.
+Giving large misses more weight changes the result even across all 120 months. The model with rate history and inflation expectations had the lowest root mean squared error, **40.14 basis points** against **47.27** for no change. Adding economic activity made both measures slightly worse in this sample.
 
-Over all 120 months, giving more weight to large misses also changed the winner. Rate history and the inflation outlook had the lowest root mean squared error at **40.14 basis points**, against **47.27** for no change. Adding economic activity made both scores slightly worse in this sample.
+[Compare both measures](results/errors.svg) · [Monthly forecasts](results/predictions.csv) · [Annual results and sensitivity checks](results/scores.csv)
 
-![Errors over all 120 months. The filled dot marks the smallest error under each measure.](results/errors.svg)
+## How the study began
 
-[Monthly predictions](results/predictions.csv) · [Scores by year and sensitivity checks](results/scores.csv) · [Method and sources](METHOD.md)
+In 2024 I studied econometrics with Professor Sinézio at the Federal University of Paraíba in Brazil. He was one of the best teachers I had as an economics student. My R script from his class contained a question about a drop in R² and, on line 341, a plan to test the model on data it hadn’t seen.
 
-## Reproduce offline
+I revisited those questions separately. In a [new comparison](results/fit.csv), switching from the rate to its monthly change brought R² down from **98.84% to 29.52%**. The previous rate was already a predictor in both regressions, so the residuals were identical. Monthly changes varied much less than the rate itself.
 
-Run both commands from the repository root. All you need is base R (tested with 4.5.3).
+For the forecasting exercise, I started with eight years of data and refitted the models each month. I used the calendar only to group the finished forecasts. I chose the models and dates after seeing the series, and the activity data include later revisions. The results describe this historical sample. [Read the timing assumptions and limitations](METHOD.md#the-calendar-check).
+
+## Reproduce the study
+
+Run these commands from the repository root with base R (tested with 4.5.3). The [monthly data](data/bcb.csv) and [decision dates](data/copom.csv) are included for offline use.
 
 ```sh
 Rscript --vanilla run.R
 Rscript --vanilla tests/check.R
 ```
 
-The first command rebuilds the figure and all four result tables from a [frozen monthly extract](data/bcb.csv). The second tests the timing of inputs, perturbs future observations and checks numerical results. Refreshing the source data is optional.
+The first command rebuilds the figures and four result tables. The second checks input dates, changes future observations to test for leakage and verifies the numbers in both READMEs.
 
-## Why R² fell
-
-In 2024 I studied econometrics with Professor Sinézio at the Federal University of Paraíba in Brazil. He was one of the best teachers I had as an economics student. A comment in my R script brought me back to a question from his class. Why did my model seem to fit so much worse when I switched from the interest rate to its monthly change?
-
-In a fresh experiment, I kept the same months and predictors, including the previous rate. The share of variation explained by the model (R²) fell from **98.84%** to **29.52%**. The errors were identical. Monthly changes simply varied much less than the rate itself, so the same errors accounted for a larger share of the variation. [Compare the two fits](results/fit.csv).
-
-The forecasting test above is a separate, retrospective exercise. I chose the models and dates after seeing the series. The activity data include later revisions, so the test cannot fully recreate what a forecaster knew at the time.
-
-[Vinícius Torres](https://v1torres.dev/readme) · Data from Brazil’s central bank (Banco Central do Brasil). [Source attribution and database terms](METHOD.md#data).
+[Vinícius Torres](https://v1torres.dev/readme) · [Central Bank of Brazil data and attribution](METHOD.md#data)

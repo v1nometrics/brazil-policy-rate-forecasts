@@ -33,3 +33,5 @@ print(scores[1:20, ])
 print(diffs)
 source("scripts/figure.R")
 comparison(scores)
+
+for (lang in c("en", "pt")) calendar_figure(p, lang)

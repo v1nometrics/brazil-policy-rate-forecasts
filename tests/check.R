@@ -57,3 +57,14 @@ for (doc in c("README.md", "LEIA-ME.md")) {
   stopifnot(identical(unname(published), round(expected, 2)))
 }
 cat("Passed: published calendar comparison in both languages.\n")
+
+# Read the actual marks in chronological order, independently of the renderer.
+expected_marks <- ifelse(is.na(audit$effective_date), "path",
+                         ifelse(audit$decision_date <= audit$origin, "rect", "circle"))
+for (lang in c("en", "pt")) {
+  svg <- readLines(sprintf("results/calendar-%s.svg", lang), encoding = "UTF-8")
+  marks <- grep("^<g transform=", svg, value = TRUE)
+  stopifnot(length(marks) == nrow(audit) + 3L,
+            identical(sub("^<g [^>]+><([a-z]+).*", "\\1", head(marks, nrow(audit))), expected_marks))
+}
+cat("Passed: both calendars match the announcement and effective dates.\n")

@@ -1,12 +1,18 @@
-# Para prever a Selic, basta repetir a taxa do mês anterior?
+# O que torna a Selic previsível?
 
-[Ler a nota interativa](https://v1torres.dev/pt-BR/blog/selic) · [English](README.md) · [Español](https://v1torres.dev/es/blog/selic)
+Em **40 dos 120 meses** que estudei, nenhuma decisão do Copom entrou em vigor. Em todos eles, bastava repetir a taxa anterior para acertar a Selic no fim do mês. Nos meses em que ainda havia uma decisão pela frente, quis saber quanto as expectativas de inflação ajudavam a prever a taxa.
 
-Reconstruí em R 120 previsões mensais da meta Selic, de 2016 a 2025. Para quem precisava projetar a taxa no fim de cada mês, repetir a taxa anterior deu o menor erro absoluto médio. Nos meses em que o Copom anunciou uma decisão e ela entrou em vigor, o melhor resultado veio do histórico da Selic com as expectativas de inflação do Focus.
+[Explorar as previsões](https://v1torres.dev/pt-BR/blog/selic) · [Dados e método](METHOD.md) · [English](README.md) · [Nota en español](https://v1torres.dev/es/blog/selic)
+
+[![Calendário da Selic de 2016 a 2025. Os círculos marcam 73 decisões anunciadas e vigentes no mesmo mês. Os quadrados indicam sete decisões anunciadas antes. Os traços indicam 40 meses sem entrada em vigor de uma decisão.](results/calendar-pt.svg)](data/copom.csv)
+
+A meta Selic permanece em vigor entre as decisões do Comitê de Política Monetária (Copom). A cada fechamento de mês, estimei em R a taxa para o fim do mês seguinte. O teste cobre janeiro de 2016 a dezembro de 2025.
 
 ## O que o calendário explica
 
-Avaliei as mesmas previsões em dois recortes. A tabela mostra o erro absoluto médio em pontos-base. Cem pontos-base equivalem a um ponto percentual.
+Cada decisão aparece no mês em que **entrou em vigor**. Em 31 de janeiro de 2024, por exemplo, o Copom anunciou um corte que passou a valer em 1º de fevereiro. Por isso, fevereiro aparece com um quadrado. Quem fez a previsão no fechamento de janeiro já conhecia a nova taxa.
+
+Avaliei as mesmas previsões em dois recortes. Primeiro, nos dez anos completos. Depois, nos 73 meses marcados com círculos, em que o Copom anunciou a decisão e ela entrou em vigor no mesmo mês. Foram **43 mudanças e 30 manutenções**. A tabela mostra o erro absoluto médio em pontos-base. Cem pontos-base equivalem a um ponto percentual.
 
 | Previsão | Todos os 120 meses | 73 meses de decisão |
 | --- | ---: | ---: |
@@ -15,41 +21,35 @@ Avaliei as mesmas previsões em dois recortes. A tabela mostra o erro absoluto m
 | Histórico + Focus | 28,47 | **32,16** |
 | Histórico + Focus + atividade econômica | 29,56 | 34,27 |
 
-Em 40 meses, nenhuma decisão entrou em vigor. Quem repetiu a Selic acertou em todos eles. Essa regularidade ajuda a explicar a força de uma previsão tão simples no horizonte mensal.
+Para quem precisava projetar a taxa todo mês, repetir a Selic anterior deu o menor erro médio. Nos 73 meses de decisão, o modelo com histórico da Selic e expectativas de inflação teve **erro absoluto médio 20,4% menor que o de repetir a taxa**.
 
-Das [80 decisões que entraram em vigor no período](data/copom.csv), sete já eram públicas na data da previsão. As outras 73 incluíram **43 mudanças e 30 manutenções**. Nesse recorte, o modelo com histórico e Focus reduziu o erro absoluto médio em **20,4% em relação a repetir a taxa**. O modelo usa a distância entre a expectativa de inflação para os 12 meses seguintes e a meta de inflação.
+Quanto acrescentou a expectativa de inflação ao modelo que já usava o histórico da Selic? O erro caiu de 34,91 para 32,16 pontos-base. A variável adicional foi a distância entre a mediana das expectativas de inflação da pesquisa Focus e a meta de inflação.
 
-Usei o calendário para agrupar as previsões depois de gerá-las. O resultado descreve essa amostra. Uma estratégia que usasse a agenda do Copom para prever a taxa exigiria um novo teste. [Conferir o recorte e o cálculo](METHOD.md#the-calendar-check).
+## Quanto custa um erro grande?
 
-## O que aconteceu em outubro e novembro de 2021
+Em outubro de 2021, a meta subiu de 6,25% para 7,75%. Repetir a taxa anterior significou errar por 150 pontos-base. O modelo que incluía a atividade econômica projetou 6,74% e errou por 101. Em novembro, sem reunião do Copom, o modelo projetou outra alta, para 8,41%. A Selic ficou em 7,75%.
 
-Em outubro, a meta subiu de 6,25% para 7,75%. O modelo completo estimou 6,74%. Ficou 101 pontos-base abaixo do observado, contra 150 de quem repetiu a taxa. Em novembro, a Selic ficou em 7,75%. O modelo projetou 8,41% e errou por 66 pontos-base. Repetir a taxa acertou em cheio.
+Dar mais peso aos erros grandes muda o resultado mesmo nos 120 meses. O histórico da Selic com o Focus teve a menor raiz do erro quadrático médio, **40,14 pontos-base**, contra **47,27** ao repetir a taxa. Acrescentar a atividade econômica piorou um pouco as duas medidas nessa amostra.
 
-Em nove dos dez anos, o modelo completo teve erro absoluto médio maior que o de repetir a taxa. Nos 47 meses com mudança, seu erro caiu de 67,55 para 50,78 pontos-base frente à repetição. Nos 73 meses sem mudança, passou de zero para 15,90. Essa separação só é conhecida depois do fechamento.
+[Comparar as duas medidas](results/errors.svg) · [Previsões mensais](results/predictions.csv) · [Resultados anuais e testes de sensibilidade](results/scores.csv)
 
-Quando dou mais peso aos erros grandes, o histórico da Selic com a expectativa de inflação do Focus apresenta a menor raiz do erro quadrático médio nos 120 meses, **40,14 pontos-base**, contra **47,27** ao repetir a taxa.
+## De onde veio a pergunta
 
-![Erros nos 120 meses. O ponto cheio marca o menor erro de cada coluna.](results/errors.svg)
+Em 2024, cursei Econometria na Universidade Federal da Paraíba com o professor Sinézio, um dos melhores professores que tive na minha formação como economista. No script de R daquela aula, encontrei uma dúvida sobre a queda do R² e, na linha 341, a ideia de testar o modelo fora da amostra.
 
-## Como conferir
+Retomei as duas questões separadamente. Em uma [nova comparação](results/fit.csv), passei do nível da Selic para a variação mensal e o R² caiu de **98,84% para 29,52%**. Como a taxa anterior já entrava nas duas regressões, os resíduos ficaram idênticos. A variação mensal tinha muito menos dispersão que o nível da taxa.
 
-Na raiz do projeto, execute os dois comandos. O estudo usa apenas o R base (testado na versão 4.5.3) e os dados incluídos.
+Para testar as previsões, comecei com oito anos de dados e reestimei os modelos a cada mês. Só usei o calendário para agrupar as previsões prontas. Escolhi os modelos e o período depois de conhecer as séries, e o índice de atividade econômica do Banco Central inclui revisões posteriores. Os resultados descrevem essa amostra histórica. [Conferir as datas e limitações](METHOD.md#the-calendar-check).
+
+## Como reproduzir
+
+Execute os comandos na raiz do repositório com o R base (testado na versão 4.5.3). Os [dados mensais](data/bcb.csv) e as [datas das decisões](data/copom.csv) estão incluídos para uso offline.
 
 ```sh
 Rscript --vanilla run.R
 Rscript --vanilla tests/check.R
 ```
 
-O primeiro comando recria a figura e as quatro tabelas. O segundo verifica as datas, o uso das informações disponíveis e os resultados. O [arquivo mensal](results/predictions.csv) traz as datas das informações e as quatro previsões. Os [resultados](results/scores.csv) incluem anos individuais e duas variações do teste.
+O primeiro comando recria as figuras e as quatro tabelas de resultados. O segundo confere as datas dos dados, altera observações futuras para verificar se afetam previsões anteriores e compara os números dos dois READMEs com os cálculos em R.
 
-## Por que o R² caiu?
-
-Em 2024, cursei Econometria na UFPB com Sinézio, um dos melhores professores que tive na minha formação como economista. Uma anotação no meu script de R me levou a retomar uma dúvida daquela aula.
-
-Em um [novo exercício](results/fit.csv), mantive a amostra e os regressores, incluindo a taxa anterior. Ao trocar o nível da Selic pela variação mensal, o R² caiu de **98,84%** para **29,52%**. Os resíduos ficaram idênticos. Como as variações mensais têm menos dispersão, os mesmos erros passaram a representar uma parcela maior da variação total.
-
-O teste de previsão é separado e retrospectivo. Escolhi os modelos e o período depois de conhecer as séries. A meta é prever a taxa no fim de cada mês, inclusive quando não há reunião. O índice de atividade econômica do Banco Central (IBC-Br) contém revisões posteriores. A análise não identifica a taxa ideal nem o efeito causal de uma decisão do Copom.
-
-[Detalhes da estimação, limitações e fontes do Banco Central](METHOD.md)
-
-[Vinícius Torres · trajetória na UFPB](https://v1torres.dev/pt-BR/readme)
+[Vinícius Torres](https://v1torres.dev/pt-BR/readme) · [Dados do Banco Central e atribuição](METHOD.md#data)
