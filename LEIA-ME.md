@@ -2,14 +2,9 @@
 
 Em 73 dos 120 meses entre 2016 e 2025, a meta Selic terminou o mês no mesmo patamar do mês anterior. Quem repetiu a última taxa errou em média **26,46 pontos-base**. A regressão com histórico de juros, expectativa de inflação e atividade errou **29,56**.
 
-| Previsão para o fim do mês | Erro absoluto médio | Raiz do erro quadrático médio |
-|---|---:|---:|
-| Repetir a taxa anterior | **26,46** | 47,27 |
-| Histórico da Selic | 29,46 | 43,47 |
-| Histórico e desvio do Focus em relação à meta | 28,47 | **40,14** |
-| Histórico, desvio e atividade | 29,56 | 40,92 |
+![Erros de previsão entre 2016 e 2025. O ponto cheio marca o menor erro de cada coluna.](results/errors.svg)
 
-Tudo em pontos-base. Cem pontos-base equivalem a um ponto percentual. A segunda métrica dá mais peso aos erros grandes. A escolha depende do custo de errar.
+Quando dou mais peso aos erros grandes, o histórico da Selic com a expectativa de inflação do Focus apresenta a menor raiz do erro quadrático médio, **40,14 pontos-base**. Cem pontos-base equivalem a um ponto percentual. [Conferir as duas medidas e os resultados anuais](results/scores.csv).
 
 ## O que aconteceu em outubro e novembro de 2021
 
@@ -24,3 +19,5 @@ Na raiz do projeto, rode `Rscript --vanilla run.R` e depois `Rscript --vanilla t
 A inspiração veio de um exercício da disciplina de Econometria da UFPB em 2024. Este estudo muda a especificação e a amostra. A meta é prever a taxa no fim de cada mês, inclusive quando não há reunião. O IBC-Br contém revisões posteriores. A análise não identifica a taxa ideal nem o efeito causal de uma decisão do Copom.
 
 [Detalhes da estimação, limitações e fontes do Banco Central](METHOD.md)
+
+[Vinícius Torres · trajetória na UFPB](https://v1torres.dev/pt-BR/readme)

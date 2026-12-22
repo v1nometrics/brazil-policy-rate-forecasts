@@ -1,27 +1,42 @@
-# Standalone figure, with selectable text and no graphics packages.
+# The same typefaces, ink and line markers as the interactive research note.
 comparison <- function(scores) {
   rows <- scores[scores$group == "all", ]
-  labels <- c("Repeat last rate", "Rate history", "+ Focus inflation gap", "+ Activity (full model)")
-  out <- c('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 350" role="img" aria-labelledby="title summary">',
-    '<title id="title">Forecast errors in basis points, 2016–2025</title>',
-    '<desc id="summary">Repeating the last rate has the smallest mean absolute error. Adding Focus to rate history has the smallest root mean squared error.</desc>',
-    '<rect width="920" height="350" fill="#f3f2ea"/>',
-    '<g fill="#183b39" font-family="Arial, sans-serif">',
-    '<text x="28" y="38" font-size="21">Brazil  /  One month ahead</text>',
-    '<text x="892" y="38" text-anchor="end" font-family="monospace" font-size="15">120 forecasts   ·   2016–25</text>',
-    '<path d="M28 58H892M28 287H892" stroke="#93a49c"/>',
-    '<g font-size="17"><text x="266" y="93">Mean absolute error</text><text x="595" y="93">Root mean squared error</text>')
+  stopifnot(identical(rows$model, c("last", "history", "focus", "taylor")))
+  labels <- c("repeat the rate", "rate history", "history + Focus", "history + Focus + activity")
+  fonts <- readLines("assets/fonts.css", warn = FALSE)
+  license <- readLines("assets/OFL.txt", warn = FALSE)
+  out <- c('<svg xmlns="http://www.w3.org/2000/svg" width="780" height="336" viewBox="0 0 780 336" role="img" aria-labelledby="title summary">',
+    '<title id="title">Selic forecast errors in basis points, 2016–2025</title>',
+    '<desc id="summary">Repeating the rate has the lowest mean absolute error. Rate history plus Focus has the lowest root mean squared error.</desc>',
+    '<metadata><![CDATA[', license, ']]></metadata>', '<style>', fonts,
+    "text{font:400 16px Geist,sans-serif;fill:#fbfaf2} .meta,.value{font:400 14px 'Geist Mono',monospace;fill:#bdcad5}",
+    ".best{fill:#96d3ff} .axis{stroke:#536473} .rule{stroke:#536473;stroke-dasharray:1 3}</style>",
+    '<rect width="780" height="336" fill="#101820"/>',
+    '<text x="24" y="34" class="meta">Selic · 2016–2025</text>',
+    '<text x="756" y="34" text-anchor="end" class="meta">120 months · basis points</text>',
+    '<path d="M24 54H756M24 284H756" class="axis"/>',
+    '<text x="240" y="84">mean absolute error</text>',
+    '<text x="516" y="84">root mean squared error</text>')
   for (j in 1:4) {
-    y <- 132 + 43 * (j - 1)
-    out <- c(out, sprintf('<text x="28" y="%d">%s</text>', y, labels[j]))
+    y <- 121 + 45 * (j - 1)
+    if (j > 1) out <- c(out, sprintf('<path d="M24 %dH756" class="rule"/>', y - 22))
+    out <- c(out, sprintf('<text x="24" y="%d">%s</text>', y + 5, labels[j]))
     for (i in 1:2) {
-      x <- c(266,595)[i]
+      x <- c(240, 516)[i]
       v <- rows[[c("mae_bp","rmse_bp")[i]]]
-      shade <- if (j == which.min(v)) "#006954" else "#98afa6"
-      out <- c(out, sprintf('<rect x="%d" y="%d" width="%.2f" height="14" fill="%s"/>', x,y-13,4.6*v[j],shade),
-               sprintf('<text x="%d" y="%d" text-anchor="end" font-family="monospace">%.2f</text>',x+294,y,v[j]))
+      best <- j == which.min(v)
+      ink <- if (best) "#96d3ff" else "#bdcad5"
+      stopifnot(all(v >= 0 & v <= 50))
+      out <- c(out, sprintf('<g transform="translate(%d,%d)">', x, y),
+        '<path d="M0 0H170" class="axis"/>',
+        sprintf('<path d="M0 0H%.2f" stroke="%s" stroke-width="2"/>', v[j]*3.4, ink),
+        sprintf('<circle cx="%.2f" r="4" stroke="%s" stroke-width="2" fill="%s"/>',
+                v[j]*3.4, ink, if (best) ink else "#101820"),
+        sprintf('<text x="240" y="5" text-anchor="end" class="value%s">%.2f</text></g>',
+                if (best) " best" else "", v[j]))
     }
   }
-  writeLines(c(out, '</g><text x="28" y="323" font-size="15">Basis points  ·  Dark bars mark the lowest error in each column. Both scales start at zero.</text></g></svg>'),
+  writeLines(c(out, '<text x="24" y="315" class="meta">filled dot · lowest error in each column</text>',
+               '<text x="756" y="315" text-anchor="end" class="meta">scale · 0–50 bp</text></svg>'),
              "results/errors.svg")
 }

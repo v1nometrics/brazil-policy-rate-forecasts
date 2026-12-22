@@ -1,6 +1,6 @@
-# Can last month’s Selic beat a Taylor rule?
+# Can a Taylor rule beat last month’s Selic?
 
-For 73 of the 120 months from 2016 through 2025, the Brazilian policy rate ended exactly where it started. Predicting no change had a mean absolute error of **26.46 basis points**. A regression that used rate history, expected inflation and activity missed by **29.56**.
+In 73 of the 120 months from 2016 through 2025, Brazil’s Selic target closed at the previous month’s rate. Predicting no change had a mean absolute error of **26.46 basis points**. A regression that used rate history, expected inflation and activity missed by **29.56**.
 
 The ranking changes if a few large misses matter more. Under squared loss, the lowest error came from using rate history and inflation expectations alone. Adding the activity proxy made both scores slightly worse in this sample.
 
@@ -31,4 +31,4 @@ I started with a question from my 2024 econometrics coursework at UFPB. Why did 
 
 The forecasting exercise is separate. It estimates the next month-end target, including months without a policy meeting. It uses revised activity data and does not reconstruct historical information sets in full. It cannot tell us what the policy rate should have been.
 
-Vinícius Torres · Data from Banco Central do Brasil. [Source attribution and database terms](METHOD.md#data).
+[Vinícius Torres](https://v1torres.dev/readme) · Data from Banco Central do Brasil. [Source attribution and database terms](METHOD.md#data).
