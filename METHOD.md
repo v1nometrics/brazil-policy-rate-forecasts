@@ -37,6 +37,8 @@ I joined the observed [decision history](data/copom.csv) to the finished predict
 - **decision** requires the announcement to fall strictly after the forecast origin and the decision to take effect by the end of the forecast month. This leaves 73 observations. Among them, 30 rates held and 43 moved. This differs from selecting months by the realized rate change.
 - In the predictions file, `decision_date` and `effective_date` are missing (`NA`) if no decision took effect in the month. `decision_window` flags the second sample.
 
+The relative reduction in mean absolute error is `100 × (1 − 32.1627265 / 40.4109589) = 20.4%` (rounded). Both values come from the `decision` rows of [scores.csv](results/scores.csv). The denominator is the no-change forecast. To isolate the incremental contribution of inflation expectations, compare the model with rate history alone (34.91 bp) with the model that adds the inflation outlook (32.16 bp).
+
 This is a retrospective sensitivity check. I chose it after seeing the initial results. The actual calendar never enters the regressions. A forecast strategy using the schedule as known in advance would require the original calendar releases and subsequent changes.
 
 ## Data

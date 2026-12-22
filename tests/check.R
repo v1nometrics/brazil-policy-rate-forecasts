@@ -43,3 +43,17 @@ window_scores <- score(observed, "decision")
 stopifnot(max(abs(window_scores$mae_bp - c(40.41096, 34.90807, 32.16273, 34.26870))) < 1e-5,
           max(abs(window_scores$rmse_bp - c(58.81245, 50.23868, 44.94398, 45.98905))) < 1e-5)
 cat("Passed: effective dates, prior announcements, decision window and scores.\n")
+
+# The two README columns use the same forecasts and different calendar windows.
+no_decision <- audit[is.na(audit$effective_date), ]
+mae <- setNames(window_scores$mae_bp, window_scores$model)
+stopifnot(nrow(no_decision) == 40L, all(no_decision$actual == no_decision$last),
+          round(100 * (1 - mae[["focus"]] / mae[["last"]]), 1) == 20.4)
+for (doc in c("README.md", "LEIA-ME.md")) {
+  lines <- grep("^\\| ", readLines(doc, encoding = "UTF-8"), value = TRUE)
+  cells <- strsplit(gsub("[*]", "", lines[-c(1, 2)]), "|", fixed = TRUE)
+  expected <- cbind(s$mae_bp, window_scores$mae_bp)
+  published <- t(vapply(cells, function(row) as.numeric(chartr(",", ".", row[3:4])), numeric(2)))
+  stopifnot(identical(unname(published), round(expected, 2)))
+}
+cat("Passed: published calendar comparison in both languages.\n")

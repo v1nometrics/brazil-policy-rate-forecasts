@@ -2,35 +2,40 @@
 
 [Interactive note](https://v1torres.dev/blog/selic) · [Português](LEIA-ME.md) · [Español](https://v1torres.dev/es/blog/selic)
 
-In October 2021, Brazil’s central bank raised its benchmark rate from 6.25% to 7.75%. When I ran my model on historical data, it predicted another rise in November, to 8.41%. The bank’s rate-setting committee didn’t even meet that month.
+[Brazil’s central bank](https://www.bcb.gov.br/en/monetarypolicy) sets a target for the **Selic**, the rate banks charge each other on overnight loans backed by government bonds. I used R to reconstruct 120 monthly forecasts from 2016 through 2025. Each forecast estimates the target in force at the end of the following month.
 
-In Brazil, that benchmark is known as the **Selic**. The [central bank](https://www.bcb.gov.br/en/monetarypolicy) sets a target for the interest rate banks charge each other on overnight loans backed by government bonds. That target influences what households and businesses pay to borrow.
+**How hard is it to beat a forecast of no change?** Over the full decade, carrying the previous rate forward gave the smallest average miss. In months when the central bank both announced a decision and put it into effect, rate history and inflation expectations did best.
 
-I used R to reconstruct ten years of monthly forecasts. **Could I predict the target at the end of the next month more accurately than someone who always guessed “no change”?**
+## What the calendar explains
 
-## What the calendar changes
+I scored the same forecasts twice. Each cell shows the mean absolute error in basis points. One hundred basis points equal one percentage point.
 
-From 2016 through 2025, the target stayed put in 73 of 120 months. Predicting no change gave the smallest average miss at **26.46 basis points**. For scale, October’s rise of 1.5 percentage points was 150 basis points.
+| Forecast | All 120 months | 73 decision months |
+| --- | ---: | ---: |
+| No change | **26.46** | 40.41 |
+| Rate history | 29.46 | 34.91 |
+| History + inflation outlook | 28.47 | **32.16** |
+| History + outlook + economic activity | 29.56 | 34.27 |
 
-I compared that forecast with three models. The first used the previous rate and its most recent move. The second added how far economists’ inflation forecasts were from Brazil’s inflation target. The third also used a measure of economic activity.
+In 40 months, no decision took effect. The previous rate was exactly right every time. That regularity matters if you need a forecast at every month-end.
 
-![Brazil’s benchmark rate, 2016–2025. No change had the lowest mean absolute error. Rate history and the inflation outlook had the lowest root mean squared error.](results/errors.svg)
+Of the [80 decisions](data/copom.csv) that took effect, seven were already public at the forecast date. The other 73 included **43 changes and 30 holds**. In those months, the model using rate history and the gap between expected inflation and Brazil’s inflation target reduced mean absolute error by **20.4% relative to no change**.
 
-The committee normally meets eight times a year. A monthly forecast gets credit for predicting no change even in months with no meeting. So I took the same forecasts and scored just the months when a decision was both announced and took effect.
-
-**The ranking flipped.** Rate history and the inflation outlook gave the smallest average miss at **32.16 basis points**, compared with **40.41** for no change. Of [80 decisions](data/copom.csv) that took effect during the study, seven were already public at the forecast date. The remaining 73 included 43 changes and 30 holds. I used the calendar only after making the forecasts. [Check the selection](METHOD.md#the-calendar-check).
+I used the calendar only to group completed forecasts. The comparison describes this sample. It cannot tell us how a strategy using the meeting schedule in advance would perform. [Check the selection and calculation](METHOD.md#the-calendar-check).
 
 ## How much does a big miss matter?
 
-In October the model with all three inputs predicted 6.74%. It missed by 101 basis points, compared with 150 for no change. In November it missed by 66 while no change was exactly right.
+In October 2021, Brazil’s central bank raised the target from 6.25% to 7.75%. The model with all three inputs predicted 6.74%, missing by 101 basis points. No change missed by 150. Brazil’s monetary policy committee held no meeting in November. The model predicted 8.41% and the rate stayed at 7.75%.
 
 Over all 120 months, giving more weight to large misses also changed the winner. Rate history and the inflation outlook had the lowest root mean squared error at **40.14 basis points**, against **47.27** for no change. Adding economic activity made both scores slightly worse in this sample.
+
+![Errors over all 120 months. The filled dot marks the smallest error under each measure.](results/errors.svg)
 
 [Monthly predictions](results/predictions.csv) · [Scores by year and sensitivity checks](results/scores.csv) · [Method and sources](METHOD.md)
 
 ## Reproduce offline
 
-From the repository root, with base R (tested on 4.5.3):
+Run both commands from the repository root. All you need is base R (tested with 4.5.3).
 
 ```sh
 Rscript --vanilla run.R
@@ -41,7 +46,7 @@ The first command rebuilds the figure and all four result tables from a [frozen 
 
 ## Why R² fell
 
-This started with a puzzle from my 2024 econometrics class at the Federal University of Paraíba in Brazil. Why did my model seem to fit so much worse when I switched from the interest rate to its monthly change?
+In 2024 I studied econometrics with Professor Sinézio at the Federal University of Paraíba in Brazil. He was one of the best teachers I had as an economics student. A comment in my R script brought me back to a question from his class. Why did my model seem to fit so much worse when I switched from the interest rate to its monthly change?
 
 In a fresh experiment, I kept the same months and predictors, including the previous rate. The share of variation explained by the model (R²) fell from **98.84%** to **29.52%**. The errors were identical. Monthly changes simply varied much less than the rate itself, so the same errors accounted for a larger share of the variation. [Compare the two fits](results/fit.csv).
 
