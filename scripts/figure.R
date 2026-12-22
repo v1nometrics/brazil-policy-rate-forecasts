@@ -58,14 +58,14 @@ calendar_figure <- function(p, lang) {
   mark <- function(k,x,y) sprintf('<g transform="translate(%d %d)">%s</g>',x,y,marks[k])
   txt <- function(x,y,s,cls="mono",anchor="start")
     sprintf('<text x="%d" y="%d" class="%s" text-anchor="%s">%s</text>',x,y,cls,anchor,s)
-  x <- 112 + 52 * (0:11)
-  y <- 114 + 27 * (seq_along(years)-1)
+  x <- 116 + 51 * (0:11)
+  y <- 118 + 31 * (seq_along(years)-1)
   footer <- max(y) + 32
   h <- footer + 62
   out <- c(sprintf('<svg xmlns="http://www.w3.org/2000/svg" width="720" height="%d" viewBox="0 0 720 %d" role="img">',h,h),
     paste0('<title>',title,'</title>'), '<metadata><![CDATA[',readLines("assets/OFL.txt",warn=FALSE),']]></metadata>',
     '<style>',readLines("assets/fonts.css",warn=FALSE),
-    '.mono{font:400 18px "Geist Mono",monospace;fill:#bdcad5}.head{font:500 26px Geist,sans-serif;fill:#fbfaf2}.key{font:400 18px Geist,sans-serif;fill:#fbfaf2}</style>',
+    '.mono{font:400 22px "Geist Mono",monospace;fill:#bdcad5}.head{font:500 26px Geist,sans-serif;fill:#fbfaf2}.key{font:400 20px Geist,sans-serif;fill:#fbfaf2}</style>',
     '<rect width="100%" height="100%" fill="#000000"/>',
     txt(24,40,title,"head"),txt(696,40,paste(range(years),collapse="–"),anchor="end"),
     sprintf('<path d="M24 60H696 M24 %dH696" stroke="#536473"/>',footer),

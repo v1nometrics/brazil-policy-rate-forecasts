@@ -4,7 +4,7 @@ Em **40 dos 120 meses** que estudei, nenhuma decisão do Copom entrou em vigor. 
 
 [Explorar as previsões](https://v1torres.dev/pt-BR/blog/selic) · [Dados e método](METHOD.md) · [English](README.md) · [Nota en español](https://v1torres.dev/es/blog/selic)
 
-[![Calendário da Selic de 2016 a 2025. Os círculos marcam 73 decisões anunciadas e vigentes no mesmo mês. Os quadrados indicam sete decisões anunciadas antes. Os traços indicam 40 meses sem entrada em vigor de uma decisão.](results/calendar-pt.svg)](data/copom.csv)
+[![Calendário da Selic de 2016 a 2025. Os círculos marcam 73 decisões anunciadas e vigentes no mesmo mês. Os quadrados indicam sete decisões anunciadas antes. Os traços indicam 40 meses sem entrada em vigor de uma decisão.](results/calendar-pt.svg)](results/calendar-pt.svg)
 
 A meta Selic permanece em vigor entre as decisões do Comitê de Política Monetária (Copom). A cada fechamento de mês, estimei em R a taxa para o fim do mês seguinte. O teste cobre janeiro de 2016 a dezembro de 2025.
 

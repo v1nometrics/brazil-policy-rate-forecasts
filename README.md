@@ -4,7 +4,7 @@ In **40 of the 120 months** I studied, no new central bank decision took effect.
 
 [Explore the forecasts](https://v1torres.dev/blog/selic) · [Data and methods](METHOD.md) · [Português](LEIA-ME.md) · [Nota en español](https://v1torres.dev/es/blog/selic)
 
-[![Brazil’s policy calendar, 2016–2025. Circles mark 73 decisions announced and effective in the same month. Squares mark seven announced earlier. Dashes mark 40 months with no decision taking effect.](results/calendar-en.svg)](data/copom.csv)
+[![Brazil’s policy calendar, 2016–2025. Circles mark 73 decisions announced and effective in the same month. Squares mark seven announced earlier. Dashes mark 40 months with no decision taking effect.](results/calendar-en.svg)](results/calendar-en.svg)
 
 [Brazil’s central bank](https://www.bcb.gov.br/en/monetarypolicy) sets a target for the **Selic**, the rate banks charge each other on overnight loans backed by government bonds. The target stays in force between decisions. At each month-end, I estimated the target for the end of the following month, covering January 2016 through December 2025.
 
